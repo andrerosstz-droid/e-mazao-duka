@@ -1,0 +1,27 @@
+{
+  "name": "E-Mazao Duka",
+  "short_name": "Duka",
+  "id": "/",
+  "description": "E-Mazao Shopkeeper App — Pokea Mzigo, Uza (POS), Ombi la Bidhaa, Ripoti Tatizo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e5c3a",
+  "theme_color": "#1a4a2e",
+  "orientation": "portrait",
+  "lang": "sw",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
