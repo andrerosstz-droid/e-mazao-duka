@@ -1,0 +1,8 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/emazaoco/duka.e-mazao.co.tz
+    - /bin/cp index.html $DEPLOYPATH/index.html
+    - /bin/cp manifest.json $DEPLOYPATH/manifest.json
+    - /bin/cp icon-192x192.png $DEPLOYPATH/icon-192x192.png
+    - /bin/cp icon-512x512.png $DEPLOYPATH/icon-512x512.png
