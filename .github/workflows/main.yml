@@ -12,7 +12,7 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: netfasta.com
-          port: 22
+          port: 2222
           username: emazaoco
           key: ${{ secrets.CPANEL_SSH_KEY }}
           script: |
