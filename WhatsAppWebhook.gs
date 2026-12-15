@@ -901,7 +901,22 @@ function handleStockPurchase(data) {
   const payment     = data.payment     || '';
   const receipt     = data.receipt     || '';
   const recordedBy  = data.recordedBy  || '';
-  const items       = data.items       || [];
+  const items       = Array.isArray(data.items) ? data.items : [];
+
+  // ── Guard: items must be present and non-empty ────────────────────
+  if (items.length === 0) {
+    writeToAuditLog(ss, 'Stock Purchase ERROR', {
+      purchaseId: purchaseId,
+      supplier:   supplier,
+      error:      'items array missing or empty — sheet write skipped',
+      rawData:    JSON.stringify(data)
+    });
+    return jsonResp({
+      status:     'error',
+      purchaseId: purchaseId,
+      error:      'No line items received. Sheet was NOT updated. Check audit log and re-submit.'
+    });
+  }
 
   // One row per line item
   const rows = items.map(function(item) {
@@ -910,7 +925,7 @@ function handleStockPurchase(data) {
       date,                  // B: Date
       supplier,              // C: Supplier
       payment,               // D: Payment Method
-      data.account || '',    // E: Account (NEW)
+      data.account || '',    // E: Account
       receipt,               // F: Receipt Ref
       item.product || '',    // G: Product
       Number(item.qty)       || 0,    // H: Quantity
@@ -920,8 +935,20 @@ function handleStockPurchase(data) {
     ];
   });
 
-  if (rows.length > 0) {
+  try {
     sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, 11).setValues(rows);
+  } catch (sheetErr) {
+    writeToAuditLog(ss, 'Stock Purchase SHEET WRITE ERROR', {
+      purchaseId: purchaseId,
+      supplier:   supplier,
+      error:      sheetErr.message,
+      rows:       rows
+    });
+    return jsonResp({
+      status:     'error',
+      purchaseId: purchaseId,
+      error:      'Sheet write failed: ' + sheetErr.message + '. Items were logged in audit — contact admin.'
+    });
   }
 
   // ── Update André & Ross stock in Inventory sheet ──────────────────
