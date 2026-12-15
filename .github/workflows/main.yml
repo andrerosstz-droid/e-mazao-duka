@@ -12,7 +12,7 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: 192.250.234.53
-          port: 2222
+          port: 22
           username: emazaoco
           key: ${{ secrets.CPANEL_SSH_KEY }}
           script: |
