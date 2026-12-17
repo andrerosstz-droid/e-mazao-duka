@@ -1,1646 +1,844 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1e5c3a">
-<link rel="manifest" href="manifest.json">
-<title>E-Mazao Expenses</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<style>
-  :root {
-    --green-dark: #1a4a2e;
-    --green-mid: #1e5c3a;
-    --green-light: #2d7a50;
-    --green-accent: #4caf78;
-    --amber: #f5a623;
-    --amber-light: #fdf3e0;
-    --bg: #f4f6f4;
-    --card: #ffffff;
-    --text: #1a2e22;
-    --text-muted: #6b7c72;
-    --border: #d8e4dc;
-    --input-bg: #f9fbf9;
-    --red: #c0392b;
-    --radius: 12px;
-    --shadow: 0 2px 12px rgba(30,92,58,0.10);
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-  body {
-    font-family: 'Inter', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding-bottom: env(safe-area-inset-bottom, 20px);
-  }
-
-  /* ── LOGIN SCREEN ── */
-  #login-screen {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: linear-gradient(160deg, var(--green-dark) 0%, var(--green-mid) 60%, var(--green-light) 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 24px;
-  }
-
-  .login-logo {
-    width: 72px;
-    height: 72px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 12px;
-    backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(255,255,255,0.25);
-  }
-
-  .login-logo svg {
-    width: 44px;
-    height: 44px;
-  }
-
-  .login-brand {
-    color: #fff;
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    margin-bottom: 4px;
-  }
-
-  .login-sub {
-    color: rgba(255,255,255,0.65);
-    font-size: 13px;
-    margin-bottom: 36px;
-    font-weight: 400;
-  }
-
-  .login-card {
-    background: #fff;
-    border-radius: 20px;
-    padding: 28px 24px;
-    width: 100%;
-    max-width: 360px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-  }
-
-  .login-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 10px;
-  }
-
-  .user-select {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-
-  .user-btn {
-    background: var(--input-bg);
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 8px;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.15s;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-muted);
-  }
-
-  .user-btn .user-name { font-weight: 600; color: var(--text); font-size: 13px; display: block; }
-  .user-btn .user-role { font-size: 10px; color: var(--text-muted); display: block; margin-top: 1px; }
-
-  .user-btn.active {
-    background: #eaf5ef;
-    border-color: var(--green-accent);
-    color: var(--green-dark);
-  }
-
-  .pin-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 10px;
-  }
-
-  .pin-dots {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    margin-bottom: 20px;
-  }
-
-  .pin-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--border);
-    transition: background 0.15s;
-  }
-
-  .pin-dot.filled { background: var(--green-mid); }
-
-  .pin-pad {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  .pin-key {
-    background: var(--input-bg);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 8px;
-    font-size: 20px;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--text);
-    transition: all 0.1s;
-    text-align: center;
-    user-select: none;
-  }
-
-  .pin-key:active { background: #d6ead e; transform: scale(0.95); }
-  .pin-key.del { font-size: 16px; color: var(--text-muted); }
-  .pin-key.empty { visibility: hidden; }
-
-  .login-error {
-    color: var(--red);
-    font-size: 13px;
-    text-align: center;
-    margin-bottom: 10px;
-    min-height: 18px;
-  }
-
-  /* ── MAIN APP ── */
-  #app-screen { display: none; }
-
-  .app-header {
-    background: var(--green-dark);
-    padding: 0 20px;
-    padding-top: env(safe-area-inset-top, 0px);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: calc(60px + env(safe-area-inset-top, 0px));
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .header-logo {
-    width: 36px;
-    height: 36px;
-    background: rgba(255,255,255,0.12);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .header-logo svg { width: 22px; height: 22px; }
-
-  .header-title { flex: 1; }
-  .header-title .brand { color: #fff; font-size: 15px; font-weight: 700; }
-  .header-title .user-info { color: rgba(255,255,255,0.6); font-size: 11px; }
-
-  .header-logout {
-    background: rgba(255,255,255,0.1);
-    border: none;
-    border-radius: 8px;
-    color: rgba(255,255,255,0.8);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 6px 12px;
-    cursor: pointer;
-  }
-
-  /* ── BOTTOM NAV ── */
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--green-dark);
-    display: flex;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    z-index: 100;
-  }
-
-  .nav-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px 4px;
-    cursor: pointer;
-    color: rgba(255,255,255,0.45);
-    font-size: 10px;
-    font-weight: 500;
-    gap: 4px;
-    transition: color 0.15s;
-    border: none;
-    background: none;
-  }
-
-  .nav-item svg { width: 22px; height: 22px; }
-  .nav-item.active { color: var(--green-accent); }
-  .nav-item.hidden { display: none; }
-
-  /* ── CONTENT AREA ── */
-  .content {
-    padding: 20px 16px;
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-
-  /* ── CARDS ── */
-  .section-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-muted);
-    margin-bottom: 12px;
-    margin-top: 24px;
-  }
-
-  .section-title:first-child { margin-top: 0; }
-
-  .form-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 20px;
-    margin-bottom: 16px;
-  }
-
-  #sp-items .form-card {
-    margin-bottom: 0;
-    border-radius: 0;
-    box-shadow: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  #sp-items .form-card:first-child { border-radius: var(--radius) var(--radius) 0 0; }
-  #sp-items .form-card:last-child  { border-radius: 0 0 var(--radius) var(--radius); border-bottom: none; }
-
-  .field { margin-bottom: 16px; }
-  .field:last-child { margin-bottom: 0; }
-
-  .field label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-  }
-
-  .field label span.req { color: var(--red); }
-
-  .field input,
-  .field select,
-  .field textarea {
-    width: 100%;
-    background: var(--input-bg);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 14px;
-    font-size: 15px;
-    font-family: inherit;
-    color: var(--text);
-    outline: none;
-    appearance: none;
-    transition: border-color 0.15s;
-  }
-
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus {
-    border-color: var(--green-accent);
-  }
-
-  .field textarea { resize: vertical; min-height: 80px; }
-
-  .amount-wrap {
-    position: relative;
-  }
-
-  .amount-wrap .currency {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
-    pointer-events: none;
-  }
-
-  .amount-wrap input { padding-left: 50px; }
-
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-  .btn-primary {
-    display: block;
-    width: 100%;
-    background: var(--green-mid);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 15px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s;
-    margin-top: 8px;
-  }
-
-  .btn-primary:active { background: var(--green-dark); }
-
-  .btn-secondary {
-    display: block;
-    width: 100%;
-    background: var(--input-bg);
-    color: var(--text);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 13px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.15s;
-    margin-top: 8px;
-  }
-
-  /* ── TOAST ── */
-  #toast {
-    position: fixed;
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px) + 10px);
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--green-dark);
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 24px;
-    font-size: 13px;
-    font-weight: 500;
-    opacity: 0;
-    transition: all 0.3s;
-    pointer-events: none;
-    z-index: 999;
-    white-space: nowrap;
-    max-width: calc(100vw - 32px);
-  }
-
-  #toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  #toast.error { background: var(--red); }
-
-  /* ── SIGNATURE PAD ── */
-  .sig-wrap {
-    border: 2px dashed var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    position: relative;
-    background: var(--input-bg);
-  }
-
-  .sig-wrap canvas {
-    display: block;
-    width: 100%;
-    touch-action: none;
-  }
-
-  .sig-hint {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: var(--border);
-    font-size: 12px;
-    pointer-events: none;
-    text-align: center;
-  }
-
-  .sig-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .sig-actions button {
-    flex: 1;
-    background: var(--input-bg);
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    font-family: inherit;
-  }
-
-  /* ── VOUCHER PREVIEW ── */
-  .voucher-preview {
-    background: #fff;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-    margin-top: 16px;
-  }
-
-  .voucher-preview .vp-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-bottom: 14px;
-    border-bottom: 2px solid var(--green-mid);
-    margin-bottom: 14px;
-  }
-
-  .voucher-preview .vp-logo {
-    width: 40px;
-    height: 40px;
-    background: var(--green-mid);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .voucher-preview .vp-logo svg { width: 24px; height: 24px; }
-
-  .voucher-preview h3 { font-size: 14px; color: var(--green-dark); font-weight: 700; }
-  .voucher-preview .vp-sub { font-size: 10px; color: var(--text-muted); }
-
-  .vp-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
-  .vp-row:last-child { border-bottom: none; }
-  .vp-row span:first-child { color: var(--text-muted); font-weight: 500; }
-  .vp-row span:last-child { font-weight: 600; color: var(--text); text-align: right; max-width: 60%; }
-
-  .vp-amount { font-size: 20px !important; color: var(--green-dark) !important; }
-
-  .vp-sig-box { margin-top: 14px; border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; min-height: 60px; }
-  .vp-sig-box .vp-sig-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; }
-
-  /* ── SPINNER ── */
-  .spinner {
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    border: 2.5px solid rgba(255,255,255,0.3);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-    vertical-align: middle;
-    margin-left: 8px;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── ROLE BADGE ── */
-  .role-badge {
-    display: inline-block;
-    background: rgba(76,175,120,0.15);
-    color: var(--green-dark);
-    border-radius: 20px;
-    padding: 2px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  /* read-only view for Stella */
-  .info-banner {
-    background: var(--amber-light);
-    border: 1.5px solid var(--amber);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: #7a5100;
-    margin-bottom: 16px;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1e5c3a">
+  <link rel="manifest" href="manifest.json">
+  <title>E-Mazao Duka</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --green-dark: #1a4a2e;
+      --green-mid: #1e5c3a;
+      --green-light: #2d7a50;
+      --green-accent: #4caf78;
+      --amber: #f5a623;
+      --amber-light: #fdf3e0;
+      --red: #e53935;
+      --red-light: #fff0f0;
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --text: #1a2e1f;
+      --text-muted: #6b8070;
+      --border: #d4e0d8;
+      --shadow: 0 2px 8px rgba(26,74,46,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .header {
+      background: var(--green-mid);
+      color: #fff;
+      padding: 0 16px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-bottom: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    .header h1 span { color: var(--green-accent); }
+    .header-sync {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .header-sync:active { opacity: 0.8; }
+
+    .tabs {
+      display: flex;
+      background: var(--green-dark);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 1;
+      min-width: 80px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.65);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab.active { color: #fff; border-bottom-color: var(--green-accent); }
+
+    .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--green-dark); }
+    .card-body { padding: 12px 16px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tile {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .tile-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .tile-value { font-size: 22px; font-weight: 700; color: var(--green-dark); }
+    .tile-value.amber { color: var(--amber); }
+    .tile-value.red { color: var(--red); }
+    .tile-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stock-item:last-child { border-bottom: none; }
+    .stock-name { font-size: 14px; font-weight: 500; }
+    .stock-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .stock-qty { font-size: 15px; font-weight: 700; text-align: right; }
+    .stock-qty.low { color: var(--red); }
+    .stock-qty.ok { color: var(--green-light); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .badge-low { background: var(--red-light); color: var(--red); }
+    .badge-ok { background: #e8f5ee; color: var(--green-light); }
+    .badge-out { background: #ffe0e0; color: #c0392b; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--green-accent); }
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236b8070' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green-mid); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--green-mid);
+      border: 1.5px solid var(--green-mid);
+      margin-top: 8px;
+    }
+
+    .sale-preview {
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .sale-preview.show { display: block; }
+    .sale-preview-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .sale-preview-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .history-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-product { font-size: 14px; font-weight: 500; }
+    .history-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .history-amount { font-size: 15px; font-weight: 700; color: var(--green-dark); text-align: right; }
+    .history-qty { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+    .status-bar {
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.8);
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      z-index: 50;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+    }
+    .status-bar.show { transform: translateY(0); }
+    .status-bar.success { background: var(--green-light); color: #fff; }
+    .status-bar.error { background: var(--red); color: #fff; }
+
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--green-mid);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      background: #fff;
+    }
+    .search-wrap input:focus { border-color: var(--green-accent); }
+    .search-icon {
+      position: absolute;
+      left: 11px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 480px) {
+      .summary-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
 </head>
 <body>
 
-<!-- ══════════════ LOGIN SCREEN ══════════════ -->
-<div id="login-screen">
-  <div class="login-logo">
-    <!-- sprout SVG -->
-    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M24 40V20" stroke="#6ee7a0" stroke-width="3" stroke-linecap="round"/>
-      <path d="M24 28C24 20 16 14 10 16C10 24 16 30 24 28Z" fill="#4caf78"/>
-      <path d="M24 24C24 16 32 10 38 12C38 20 32 26 24 24Z" fill="#6ee7a0"/>
-    </svg>
+<div class="header">
+  <div class="header-top">
+    <h1>E-Mazao <span>Duka</span></h1>
+    <button class="header-sync" onclick="syncData()">
+      <span id="sync-icon">↻</span> Sync
+    </button>
   </div>
-  <div class="login-brand">E-Mazao</div>
-  <div class="login-sub">Expense Logger</div>
-
-  <div class="login-card">
-    <div class="login-label">Who are you?</div>
-    <div class="user-select" id="user-select">
-      <button class="user-btn" data-user="nacha" onclick="selectUser(this)">
-        <span class="user-name">Nacha</span>
-        <span class="user-role">Managing Director</span>
-      </button>
-      <button class="user-btn" data-user="stella" onclick="selectUser(this)">
-        <span class="user-name">Stella</span>
-        <span class="user-role">Jr. Accountant</span>
-      </button>
-      <button class="user-btn" data-user="sanya" onclick="selectUser(this)" style="grid-column: span 2;">
-        <span class="user-name">Sanya</span>
-        <span class="user-role">Data Analyst</span>
-      </button>
-    </div>
-
-    <div class="pin-label">Enter PIN</div>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-    </div>
-
-    <div class="login-error" id="login-error"></div>
-
-    <div class="pin-pad">
-      <button class="pin-key" onclick="pinPress('1')">1</button>
-      <button class="pin-key" onclick="pinPress('2')">2</button>
-      <button class="pin-key" onclick="pinPress('3')">3</button>
-      <button class="pin-key" onclick="pinPress('4')">4</button>
-      <button class="pin-key" onclick="pinPress('5')">5</button>
-      <button class="pin-key" onclick="pinPress('6')">6</button>
-      <button class="pin-key" onclick="pinPress('7')">7</button>
-      <button class="pin-key" onclick="pinPress('8')">8</button>
-      <button class="pin-key" onclick="pinPress('9')">9</button>
-      <button class="pin-key empty"></button>
-      <button class="pin-key" onclick="pinPress('0')">0</button>
-      <button class="pin-key del" onclick="pinDel()">⌫</button>
-    </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showView('dashboard')">Dashboard</div>
+    <div class="tab" onclick="showView('sell')">Record Sale</div>
+    <div class="tab" onclick="showView('stock')">Stock</div>
+    <div class="tab" onclick="showView('restock')">Restock</div>
+    <div class="tab" onclick="showView('history')">History</div>
   </div>
 </div>
 
-<!-- ══════════════ MAIN APP ══════════════ -->
-<div id="app-screen">
+<div class="status-bar" id="status-bar"></div>
 
-  <div class="app-header">
-    <div class="header-logo">
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M24 40V20" stroke="#6ee7a0" stroke-width="3" stroke-linecap="round"/>
-        <path d="M24 28C24 20 16 14 10 16C10 24 16 30 24 28Z" fill="#4caf78"/>
-        <path d="M24 24C24 16 32 10 38 12C38 20 32 26 24 24Z" fill="#6ee7a0"/>
-      </svg>
+<div class="content">
+
+  <div class="view active" id="view-dashboard">
+    <div class="summary-grid">
+      <div class="tile">
+        <div class="tile-label">Today Sales</div>
+        <div class="tile-value" id="today-sales">—</div>
+        <div class="tile-sub">TZS</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Transactions</div>
+        <div class="tile-value" id="today-txns">—</div>
+        <div class="tile-sub">today</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Low Stock</div>
+        <div class="tile-value amber" id="low-stock-count">—</div>
+        <div class="tile-sub">items</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Products</div>
+        <div class="tile-value" id="product-count">—</div>
+        <div class="tile-sub">total</div>
+      </div>
     </div>
-    <div class="header-title">
-      <div class="brand">E-Mazao Expenses</div>
-      <div class="user-info" id="header-user-info">—</div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">⚠️ Low Stock Alerts</div></div>
+      <div class="card-body" id="low-stock-list">
+        <div class="loading"><div class="spinner"></div>Loading…</div>
+      </div>
     </div>
-    <button class="header-logout" onclick="logout()">Log out</button>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Recent Sales</div></div>
+      <div class="card-body" id="recent-sales-list">
+        <div class="loading"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
   </div>
 
-  <div class="content">
-
-    <!-- ── CARE PILOT TAB ── -->
-    <div class="tab-panel" id="tab-care">
-      <div class="section-title">CARE Pilot Finance — D1–D8</div>
-      <div class="form-card">
-        <div class="field">
-          <label>Date <span class="req">*</span></label>
-          <input type="date" id="care-date">
-        </div>
-        <div class="field">
-          <label>Category <span class="req">*</span></label>
-          <select id="care-category">
-            <option value="">Select category…</option>
-            <option>Fuel and Transport</option>
-            <option>Communications</option>
-            <option>Staff Allowances</option>
-            <option>Repair and Maintenance</option>
-            <option>Training & Capacity Building</option>
-            <option>Equipment & Supplies</option>
-            <option>Community Engagement</option>
-            <option>Monitoring & Evaluation</option>
-            <option>Administration</option>
-            <option>Other</option>
+  <div class="view" id="view-sell">
+    <div class="card">
+      <div class="card-header"><div class="card-title">💰 Record a Sale</div></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Product</label>
+          <select class="form-control" id="sale-product" onchange="updateSalePreview()">
+            <option value="">Select product…</option>
           </select>
         </div>
-        <div class="field">
-          <label>Description <span class="req">*</span></label>
-          <input type="text" id="care-description" placeholder="e.g. Transport to Iringa for training">
+        <div class="form-group">
+          <label class="form-label">Quantity</label>
+          <input type="number" class="form-control" id="sale-qty" min="1" value="1" oninput="updateSalePreview()">
         </div>
-        <div class="field">
-          <label>Deliverable</label>
-          <select id="care-deliverable">
-            <option value="">Select deliverable…</option>
-            <option>D1</option>
-            <option>D2</option>
-            <option>D3</option>
-            <option>D4</option>
-            <option>D5</option>
-            <option>D6</option>
-            <option>D7</option>
-            <option>D8</option>
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
+          <select class="form-control" id="sale-payment">
+            <option value="Cash">Cash</option>
+            <option value="M-Pesa">M-Pesa</option>
+            <option value="Tigo Pesa">Tigo Pesa</option>
+            <option value="Airtel Money">Airtel Money</option>
+            <option value="Credit">Credit</option>
           </select>
         </div>
-        <div class="field">
-          <label>Paid To / Vendor</label>
-          <input type="text" id="care-vendor" placeholder="e.g. Dar Es Salaam Bus Co.">
+        <div class="form-group">
+          <label class="form-label">Notes (optional)</label>
+          <input type="text" class="form-control" id="sale-notes" placeholder="e.g. customer name, farm">
         </div>
-        <div class="field">
-          <label>Amount (TZS) <span class="req">*</span></label>
-          <div class="amount-wrap">
-            <span class="currency">TZS</span>
-            <input type="number" id="care-amount" placeholder="0" inputmode="numeric">
+        <div class="sale-preview" id="sale-preview">
+          <div class="sale-preview-row">
+            <span id="preview-product">—</span>
+            <span id="preview-unit-price">—</span>
+          </div>
+          <div class="sale-preview-row">
+            <span>Quantity</span>
+            <span id="preview-qty">—</span>
+          </div>
+          <div class="sale-preview-total">
+            <span>Total</span>
+            <span id="preview-total">—</span>
           </div>
         </div>
-        <div class="field">
-          <label>Receipt Ref #</label>
-          <input type="text" id="care-receipt" placeholder="e.g. REC-2024-001">
-        </div>
-        <div class="field">
-          <label>Account (if paid from own funds)</label>
-          <select id="care-account">
-            <option value="">Not applicable / CARE funds</option>
-            <option>CRDB Iringa</option>
-            <option>CRDB Dar</option>
-            <option>M-Pesa</option>
-            <option>Cash</option>
+        <button class="btn btn-primary" onclick="recordSale()" id="sale-btn">Record Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-stock">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search products…" id="stock-search" oninput="filterStock()">
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📦 Current Stock</div>
+        <div id="stock-updated" style="font-size:11px;color:var(--text-muted)"></div>
+      </div>
+      <div class="card-body" id="stock-list">
+        <div class="loading"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-restock">
+    <div class="card">
+      <div class="card-header"><div class="card-title">📥 Add Stock</div></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Product</label>
+          <select class="form-control" id="restock-product">
+            <option value="">Select product…</option>
           </select>
         </div>
-        <div class="field">
-          <label>Notes</label>
-          <textarea id="care-notes" placeholder="Any additional details…"></textarea>
+        <div class="form-group">
+          <label class="form-label">Quantity to Add</label>
+          <input type="number" class="form-control" id="restock-qty" min="1" placeholder="e.g. 50">
         </div>
-        <button class="btn-primary" id="care-submit" onclick="submitCare()">Record CARE Expense</button>
+        <div class="form-group">
+          <label class="form-label">Supplier / Notes (optional)</label>
+          <input type="text" class="form-control" id="restock-notes" placeholder="e.g. Supplier name, batch">
+        </div>
+        <button class="btn btn-amber" onclick="recordRestock()">Add Stock</button>
       </div>
     </div>
 
-    <!-- ── CARE PAYMENT TAB ── -->
-    <div class="tab-panel" id="tab-payment">
-      <div class="section-title">CARE Payment Received</div>
-      <div class="form-card">
-        <div class="field">
-          <label>Date Received <span class="req">*</span></label>
-          <input type="date" id="pmt-date">
+    <div class="card">
+      <div class="card-header"><div class="card-title">➕ Add New Product</div></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" class="form-control" id="new-product-name" placeholder="e.g. DAP Fertilizer 50kg">
         </div>
-        <div class="field">
-          <label>Deliverable <span class="req">*</span></label>
-          <select id="pmt-deliverable">
-            <option value="">Select deliverable…</option>
-            <option value="D1">D1 – FFBS Data Audit</option>
-            <option value="D2">D2 – FSP Requirements</option>
-            <option value="D3">D3 – Priority Cohort Upgrade</option>
-            <option value="D4">D4 – Dashboard</option>
-            <option value="D5">D5 – Payment Integration</option>
-            <option value="D6">D6 – Comms</option>
-            <option value="D7">D7 – Distribution Activation</option>
-            <option value="D8">D8 – PP Certification</option>
-          </select>
+        <div class="form-group">
+          <label class="form-label">Unit</label>
+          <input type="text" class="form-control" id="new-product-unit" placeholder="e.g. bag, kg, litre, bottle">
         </div>
-        <div class="field">
-          <label>Invoice Ref</label>
-          <input type="text" id="pmt-invoice" placeholder="e.g. INV-2026-001">
+        <div class="form-group">
+          <label class="form-label">Selling Price (TZS)</label>
+          <input type="number" class="form-control" id="new-product-price" placeholder="e.g. 55000">
         </div>
-        <div class="field">
-          <label>Amount (TZS) <span class="req">*</span></label>
-          <div class="amount-wrap">
-            <span class="currency">TZS</span>
-            <input type="number" id="pmt-amount-tzs" placeholder="0" inputmode="numeric">
-          </div>
+        <div class="form-group">
+          <label class="form-label">Initial Stock Qty</label>
+          <input type="number" class="form-control" id="new-product-qty" placeholder="0" min="0">
         </div>
-        <div class="field">
-          <label>Amount (USD)</label>
-          <div class="amount-wrap">
-            <span class="currency">USD</span>
-            <input type="number" id="pmt-amount-usd" placeholder="0" inputmode="numeric">
-          </div>
+        <div class="form-group">
+          <label class="form-label">Low Stock Alert At</label>
+          <input type="number" class="form-control" id="new-product-reorder" placeholder="e.g. 10" min="0">
         </div>
-        <div class="field">
-          <label>Status <span class="req">*</span></label>
-          <select id="pmt-status">
-            <option value="Received">Received</option>
-            <option value="Partial">Partial</option>
-            <option value="Pending">Pending</option>
-          </select>
-        </div>
-        <button class="btn-primary" id="pmt-submit" onclick="submitPayment()">Record Payment</button>
+        <button class="btn btn-primary" onclick="addNewProduct()">Add Product</button>
       </div>
     </div>
+  </div>
 
-    <!-- ── OPS TAB ── -->
-    <div class="tab-panel" id="tab-ops">
-      <div class="section-title">Day-to-Day Operations</div>
-      <div class="form-card">
-        <div class="field">
-          <label>Date <span class="req">*</span></label>
-          <input type="date" id="ops-date">
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>Level <span class="req">*</span></label>
-            <select id="ops-level">
-              <option value="">Select…</option>
-              <option>HQ</option>
-              <option>Branch</option>
-              <option>Field</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Shop / Location</label>
-            <input type="text" id="ops-shop" placeholder="e.g. Iringa Branch">
-          </div>
-        </div>
-        <div class="field">
-          <label>Category <span class="req">*</span></label>
-          <select id="ops-category">
-            <option value="">Select category…</option>
-            <option>Fuel & Transport</option>
-            <option>Office Supplies</option>
-            <option>Utilities</option>
-            <option>Staff Welfare</option>
-            <option>Repairs & Maintenance</option>
-            <option>Communication</option>
-            <option>Bank Charges</option>
-            <option>Miscellaneous</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Description <span class="req">*</span></label>
-          <input type="text" id="ops-description" placeholder="e.g. Fuel – Iringa shop delivery run">
-        </div>
-        <div class="field">
-          <label>Amount (TZS) <span class="req">*</span></label>
-          <div class="amount-wrap">
-            <span class="currency">TZS</span>
-            <input type="number" id="ops-amount" placeholder="0" inputmode="numeric">
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>Payment Method</label>
-            <select id="ops-payment">
-              <option value="">Select…</option>
-              <option>Cash</option>
-              <option>Bank Transfer</option>
-              <option>Mobile Money</option>
-              <option>Cheque</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Account <span class="req">*</span></label>
-            <select id="ops-account">
-              <option value="">Select…</option>
-              <option>CRDB Iringa</option>
-              <option>CRDB Dar</option>
-              <option>M-Pesa</option>
-              <option>Cash</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn-primary" id="ops-submit" onclick="submitOps()">Record OPS Expense</button>
+  <div class="view" id="view-history">
+    <div class="card">
+      <div class="card-header"><div class="card-title">🗂 Sales History</div></div>
+      <div class="card-body" id="history-list">
+        <div class="loading"><div class="spinner"></div>Loading…</div>
       </div>
     </div>
+  </div>
 
-    <!-- ── VOUCHER TAB ── -->
-    <div class="tab-panel" id="tab-voucher">
-      <div class="section-title">Payment Voucher</div>
-
-      <div class="info-banner" id="voucher-banner" style="display:none">
-        ℹ️ Payment vouchers are for expenses paid to people without receipts. The payee signs here as acknowledgment.
-      </div>
-
-      <div class="form-card">
-        <div class="field">
-          <label>Date <span class="req">*</span></label>
-          <input type="date" id="vch-date">
-        </div>
-        <div class="field">
-          <label>Paid To (Full Name) <span class="req">*</span></label>
-          <input type="text" id="vch-payee" placeholder="e.g. John Mwangi">
-        </div>
-        <div class="field">
-          <label>ID / Phone Number</label>
-          <input type="text" id="vch-id" placeholder="National ID or phone">
-        </div>
-        <div class="field">
-          <label>Purpose / Description <span class="req">*</span></label>
-          <textarea id="vch-purpose" placeholder="e.g. Payment for carrying fertilizer bags – Mbeya field visit"></textarea>
-        </div>
-        <div class="field">
-          <label>Category <span class="req">*</span></label>
-          <select id="vch-category">
-            <option value="">Select category…</option>
-            <option>Casual Labour</option>
-            <option>Fuel & Transport</option>
-            <option>Community Services</option>
-            <option>Field Support</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Amount (TZS) <span class="req">*</span></label>
-          <div class="amount-wrap">
-            <span class="currency">TZS</span>
-            <input type="number" id="vch-amount" placeholder="0" inputmode="numeric">
-          </div>
-        </div>
-        <div class="field">
-          <label>Project / Cost Centre</label>
-          <input type="text" id="vch-project" placeholder="e.g. CARE Pilot D3 / OPS HQ">
-        </div>
-      </div>
-
-      <div class="section-title">Payee Signature</div>
-      <div class="form-card">
-        <div class="field">
-          <label>Sign below (finger or stylus)</label>
-          <div class="sig-wrap">
-            <canvas id="sig-canvas" height="160"></canvas>
-            <div class="sig-hint" id="sig-hint">Sign here ✍️</div>
-          </div>
-          <div class="sig-actions">
-            <button onclick="clearSig()">Clear</button>
-            <button onclick="undoSig()">Undo</button>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-primary" id="vch-submit" onclick="submitVoucher()">Submit Payment Voucher</button>
-    </div>
-
-    <!-- ── STOCK PURCHASE TAB ── -->
-    <div class="tab-panel" id="tab-purchase">
-      <div class="section-title">Stock Purchase</div>
-      <div class="form-card">
-        <div class="row-2">
-          <div class="field">
-            <label>Date <span class="req">*</span></label>
-            <input type="date" id="sp-date">
-          </div>
-          <div class="field">
-            <label>Supplier <span class="req">*</span></label>
-            <select id="sp-supplier" onchange="toggleOtherSupplier()">
-              <option value="">Select supplier…</option>
-              <option>Alpha Agrovet</option>
-              <option>Kaundama Agrovet</option>
-              <option>Jumla Africa</option>
-              <option>Mtewele General Traders</option>
-              <option value="__other__">Other…</option>
-            </select>
-          </div>
-        </div>
-        <div class="field" id="sp-supplier-other-wrap" style="display:none;">
-          <label>Supplier Name <span class="req">*</span></label>
-          <input type="text" id="sp-supplier-other" placeholder="Type supplier name">
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>Payment Method <span class="req">*</span></label>
-            <select id="sp-payment">
-              <option value="">Select…</option>
-              <option>Cash</option>
-              <option>M-Pesa</option>
-              <option>Bank Transfer</option>
-              <option>Credit</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Account <span class="req">*</span></label>
-            <select id="sp-account">
-              <option value="">Select…</option>
-              <option>CRDB Iringa</option>
-              <option>CRDB Dar</option>
-              <option>M-Pesa</option>
-              <option>Cash</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>Receipt / Ref No.</label>
-          <input type="text" id="sp-receipt" placeholder="e.g. INV-2026-001">
-        </div>
-      </div>
-
-      <div class="section-title">Products Purchased</div>
-      <div id="sp-items" style="display:flex;flex-direction:column;gap:0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);"></div>
-      <button class="btn-secondary" onclick="addPurchaseItem()" style="margin-top:12px;">+ Add Product</button>
-
-      <div class="form-card" style="margin-top:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:600;font-size:15px;">Grand Total</span>
-          <span id="sp-grand-total" style="font-weight:700;font-size:18px;color:var(--green-mid);">TZS 0</span>
-        </div>
-      </div>
-
-      <button class="btn-primary" id="sp-submit" onclick="submitStockPurchase()">Submit Purchase</button>
-    </div>
-
-  </div><!-- /content -->
-
-  <!-- ── BOTTOM NAV ── -->
-  <nav class="bottom-nav">
-    <button class="nav-item" id="nav-care" onclick="switchTab('care')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/>
-      </svg>
-      CARE Pilot
-    </button>
-    <button class="nav-item" id="nav-payment" onclick="switchTab('payment')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
-      </svg>
-      Payment
-    </button>
-    <button class="nav-item" id="nav-ops" onclick="switchTab('ops')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
-      </svg>
-      Day OPS
-    </button>
-    <button class="nav-item" id="nav-voucher" onclick="switchTab('voucher')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-      </svg>
-      Voucher
-    </button>
-    <button class="nav-item" id="nav-purchase" onclick="switchTab('purchase')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/><line x1="12" y1="13" x2="12" y2="17"/><line x1="10" y1="15" x2="14" y2="15"/>
-      </svg>
-      Purchase
-    </button>
-  </nav>
-
-</div><!-- /app-screen -->
-
-<div id="toast"></div>
+</div>
 
 <script>
-// ══════════ CONFIG ══════════
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwCLtJOIsfs0UaIcw1AWDm68ap7zFzKamUuesNgPz64LnOEtHcmXjbkopqDoQDUWwZc/exec';
+const SCRIPT_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
 
-// PINs — change these before deploying!
-const USERS = {
-  nacha:   { name: 'Nacha',   role: 'Managing Director', pin: '7294', tabs: ['care','payment','ops','voucher'] },
-  stella:  { name: 'Stella',  role: 'Jr. Accountant',    pin: '3817', tabs: ['care','payment','ops','voucher','purchase'] },
-  prosper: { name: 'Prosper', role: 'Field Officer',      pin: '5063', tabs: ['voucher'] },
-  zuena:   { name: 'Zuwena',  role: 'Field Officer',      pin: '9142', tabs: ['voucher'] },
-  sanya:   { name: 'Sanya',   role: 'Data Analyst',       pin: '6531', tabs: ['voucher'] },
-};
+let products = [];
+let salesHistory = [];
+let currentView = 'dashboard';
 
-let currentUser = null;
-let selectedUserKey = null;
-let pinBuffer = '';
-let activeTab = 'ops';
+document.addEventListener('DOMContentLoaded', () => {
+  loadFromCache();
+  syncData();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+  }
+});
 
-// ══════════ LOGIN ══════════
-function selectUser(btn) {
-  document.querySelectorAll('.user-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  selectedUserKey = btn.dataset.user;
-  pinBuffer = '';
-  updatePinDots();
-  document.getElementById('login-error').textContent = '';
+function loadFromCache() {
+  try {
+    const p = localStorage.getItem('em_products');
+    const s = localStorage.getItem('em_sales');
+    if (p) products = JSON.parse(p);
+    if (s) salesHistory = JSON.parse(s);
+    renderAll();
+  } catch(e) {}
 }
 
-function pinPress(d) {
-  if (!selectedUserKey) {
-    document.getElementById('login-error').textContent = 'Please select your name first.';
+function saveToCache() {
+  try {
+    localStorage.setItem('em_products', JSON.stringify(products));
+    localStorage.setItem('em_sales', JSON.stringify(salesHistory));
+  } catch(e) {}
+}
+
+async function api(action, payload = {}) {
+  const url = new URL(SCRIPT_URL);
+  url.searchParams.set('action', action);
+  const r = await fetch(url, {
+    method: action === 'GET_DATA' ? 'GET' : 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: action === 'GET_DATA' ? undefined : JSON.stringify({action, ...payload})
+  });
+  if (!r.ok) throw new Error('Network error');
+  return r.json();
+}
+
+async function syncData() {
+  const icon = document.getElementById('sync-icon');
+  icon.style.animation = 'spin 0.8s linear infinite';
+  icon.style.display = 'inline-block';
+  try {
+    const data = await api('GET_DATA');
+    if (data.products) {
+      products = data.products;
+      salesHistory = data.sales || [];
+      saveToCache();
+      renderAll();
+      showStatus('Synced ✓', 'success');
+    }
+  } catch(e) {
+    showStatus('Offline — showing cached data', 'error');
+  } finally {
+    icon.style.animation = '';
+  }
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name === 'dashboard' ? 'dashboard' :
+        name === 'sell' ? 'sale' : name === 'restock' ? 'restock' :
+        name === 'stock' ? 'stock' : 'history')) {
+      t.classList.add('active');
+    }
+  });
+  currentView = name;
+}
+
+function renderAll() {
+  renderDashboard();
+  renderStock();
+  renderHistory();
+  populateSelects();
+}
+
+function renderDashboard() {
+  const today = new Date().toLocaleDateString('en-TZ');
+  const todaySales = salesHistory.filter(s => {
+    try { return new Date(s.timestamp).toLocaleDateString('en-TZ') === today; } catch(e){ return false; }
+  });
+  const todayTotal = todaySales.reduce((a, s) => a + (parseFloat(s.total) || 0), 0);
+  const lowItems = products.filter(p => (parseInt(p.stock) || 0) <= (parseInt(p.reorder_point) || 5));
+
+  document.getElementById('today-sales').textContent = formatMoney(todayTotal);
+  document.getElementById('today-txns').textContent = todaySales.length;
+  document.getElementById('low-stock-count').textContent = lowItems.length;
+  document.getElementById('product-count').textContent = products.length;
+
+  const lowEl = document.getElementById('low-stock-list');
+  if (lowItems.length === 0) {
+    lowEl.innerHTML = '<div class="empty"><div class="empty-icon">✅</div>All products have sufficient stock</div>';
+  } else {
+    lowEl.innerHTML = lowItems.map(p => `
+      <div class="stock-item">
+        <div>
+          <div class="stock-name">${esc(p.name)}</div>
+          <div class="stock-meta">${esc(p.unit || '')} · Alert at ${p.reorder_point || 5}</div>
+        </div>
+        <div>
+          <div class="stock-qty ${parseInt(p.stock) === 0 ? 'red' : 'low'}">${p.stock || 0}</div>
+          <div class="badge ${parseInt(p.stock) === 0 ? 'badge-out' : 'badge-low'}">${parseInt(p.stock) === 0 ? 'OUT' : 'LOW'}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  const recentEl = document.getElementById('recent-sales-list');
+  const recent = [...salesHistory].reverse().slice(0, 8);
+  if (recent.length === 0) {
+    recentEl.innerHTML = '<div class="empty"><div class="empty-icon">📊</div>No sales recorded yet</div>';
+  } else {
+    recentEl.innerHTML = recent.map(s => `
+      <div class="history-item">
+        <div>
+          <div class="history-product">${esc(s.product || '—')}</div>
+          <div class="history-time">${formatTime(s.timestamp)} · ${esc(s.payment || '')}</div>
+        </div>
+        <div>
+          <div class="history-amount">${formatMoney(s.total)}</div>
+          <div class="history-qty">×${s.quantity || 1}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function renderStock() {
+  const query = (document.getElementById('stock-search')?.value || '').toLowerCase();
+  const filtered = products.filter(p => !query || (p.name || '').toLowerCase().includes(query));
+  const el = document.getElementById('stock-list');
+  document.getElementById('stock-updated').textContent = products.length ? `${products.length} items` : '';
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📦</div>No products found</div>';
     return;
   }
-  if (pinBuffer.length >= 4) return;
-  pinBuffer += d;
-  updatePinDots();
-  if (pinBuffer.length === 4) {
-    setTimeout(checkPin, 150);
+  el.innerHTML = filtered.map(p => {
+    const qty = parseInt(p.stock) || 0;
+    const reorder = parseInt(p.reorder_point) || 5;
+    const low = qty <= reorder;
+    const out = qty === 0;
+    return `<div class="stock-item">
+      <div>
+        <div class="stock-name">${esc(p.name)}</div>
+        <div class="stock-meta">${esc(p.unit || '')} · TZS ${formatMoney(p.price)}</div>
+      </div>
+      <div>
+        <div class="stock-qty ${out ? 'red' : low ? 'low' : 'ok'}">${qty}</div>
+        <div class="badge ${out ? 'badge-out' : low ? 'badge-low' : 'badge-ok'}">${out ? 'OUT' : low ? 'LOW' : 'OK'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterStock() { renderStock(); }
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  const sorted = [...salesHistory].reverse().slice(0, 50);
+  if (sorted.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🗂</div>No sales recorded yet</div>';
+    return;
   }
+  el.innerHTML = sorted.map(s => `
+    <div class="history-item">
+      <div>
+        <div class="history-product">${esc(s.product || '—')}</div>
+        <div class="history-time">${formatTime(s.timestamp)} · ${esc(s.payment || 'Cash')}${s.notes ? ' · ' + esc(s.notes) : ''}</div>
+      </div>
+      <div>
+        <div class="history-amount">${formatMoney(s.total)}</div>
+        <div class="history-qty">×${s.quantity || 1}</div>
+      </div>
+    </div>`).join('');
 }
 
-function pinDel() {
-  pinBuffer = pinBuffer.slice(0, -1);
-  updatePinDots();
-}
-
-function updatePinDots() {
-  document.querySelectorAll('.pin-dot').forEach((d, i) => {
-    d.classList.toggle('filled', i < pinBuffer.length);
-  });
-}
-
-function checkPin() {
-  const user = USERS[selectedUserKey];
-  if (!user) return;
-  if (pinBuffer === user.pin) {
-    loginSuccess(selectedUserKey, user);
-  } else {
-    document.getElementById('login-error').textContent = 'Incorrect PIN. Try again.';
-    pinBuffer = '';
-    updatePinDots();
-  }
-}
-
-function loginSuccess(key, user) {
-  currentUser = { key, ...user };
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app-screen').style.display = 'block';
-  document.getElementById('header-user-info').textContent = `${user.name} · ${user.role}`;
-
-  // Show/hide nav tabs based on role
-  ['care','payment','ops','voucher','purchase'].forEach(tab => {
-    const btn = document.getElementById('nav-' + tab);
-    if (user.tabs.includes(tab)) {
-      btn.classList.remove('hidden');
-    } else {
-      btn.classList.add('hidden');
-    }
-  });
-
-  // Start on first allowed tab
-  const firstTab = user.tabs[0];
-  switchTab(firstTab);
-
-  // Set today's date on all date fields
-  const today = new Date().toISOString().split('T')[0];
-  ['care-date','pmt-date','ops-date','vch-date','sp-date'].forEach(id => {
+function populateSelects() {
+  const opts = products.map(p => `<option value="${esc(p.name)}" data-price="${p.price || 0}" data-stock="${p.stock || 0}" data-unit="${esc(p.unit || '')}">${esc(p.name)} (${p.stock || 0} ${p.unit || ''})</option>`).join('');
+  ['sale-product', 'restock-product'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.value = today;
+    if (el) {
+      const prev = el.value;
+      el.innerHTML = `<option value="">Select product…</option>${opts}`;
+      if (prev) el.value = prev;
+    }
   });
-
-  // Init purchase tab: add first empty row
-  if (document.getElementById('sp-items').children.length === 0) addPurchaseItem();
-
-  initSigPad();
 }
 
-function logout() {
-  currentUser = null;
-  selectedUserKey = null;
-  pinBuffer = '';
-  updatePinDots();
-  document.querySelectorAll('.user-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('login-error').textContent = '';
-  document.getElementById('login-screen').style.display = '';
-  document.getElementById('app-screen').style.display = 'none';
+function updateSalePreview() {
+  const sel = document.getElementById('sale-product');
+  const qty = parseInt(document.getElementById('sale-qty').value) || 0;
+  const preview = document.getElementById('sale-preview');
+  if (!sel.value || qty <= 0) { preview.classList.remove('show'); return; }
+  const opt = sel.selectedOptions[0];
+  const price = parseFloat(opt.dataset.price) || 0;
+  const total = price * qty;
+  document.getElementById('preview-product').textContent = sel.value;
+  document.getElementById('preview-unit-price').textContent = formatMoney(price) + ' each';
+  document.getElementById('preview-qty').textContent = qty + ' ' + (opt.dataset.unit || '');
+  document.getElementById('preview-total').textContent = 'TZS ' + formatMoney(total);
+  preview.classList.add('show');
 }
 
-// ══════════ TABS ══════════
-function switchTab(tab) {
-  activeTab = tab;
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.getElementById('nav-' + tab).classList.add('active');
-}
+async function recordSale() {
+  const product = document.getElementById('sale-product').value;
+  const qty = parseInt(document.getElementById('sale-qty').value) || 0;
+  const payment = document.getElementById('sale-payment').value;
+  const notes = document.getElementById('sale-notes').value;
+  if (!product) { showStatus('Please select a product', 'error'); return; }
+  if (qty <= 0) { showStatus('Enter a valid quantity', 'error'); return; }
 
-// ══════════ TOAST ══════════
-let toastTimer;
-function showToast(msg, type = 'ok') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'show' + (type === 'error' ? ' error' : '');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.className = ''; }, 3500);
-}
+  const opt = document.getElementById('sale-product').selectedOptions[0];
+  const stock = parseInt(opt.dataset.stock) || 0;
+  const price = parseFloat(opt.dataset.price) || 0;
+  if (qty > stock) { showStatus(`Only ${stock} in stock`, 'error'); return; }
 
-// ══════════ SUBMIT HELPERS ══════════
-function setLoading(btnId, loading) {
-  const btn = document.getElementById(btnId);
-  if (loading) {
-    btn.disabled = true;
-    btn.dataset.origText = btn.textContent;
-    btn.innerHTML = btn.dataset.origText + '<span class="spinner"></span>';
-  } else {
-    btn.disabled = false;
-    btn.textContent = btn.dataset.origText;
-  }
-}
+  const btn = document.getElementById('sale-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
 
-async function postToSheet(payload) {
-  // Use no-cors to bypass CORS restriction; response will be opaque (unreadable) but data IS sent
-  await fetch(SCRIPT_URL, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    redirect: 'follow',
-  });
-  // With no-cors we can't read the response, so assume success if no exception thrown
-  return { status: 'success' };
-}
+  const payload = {
+    product, quantity: qty, payment, notes,
+    unit_price: price, total: price * qty,
+    timestamp: new Date().toISOString()
+  };
 
-function formatTZS(n) {
-  return 'TZS ' + Number(n).toLocaleString('en-TZ');
-}
+  salesHistory.push(payload);
+  const p = products.find(p => p.name === product);
+  if (p) p.stock = (parseInt(p.stock) || 0) - qty;
+  saveToCache();
+  renderAll();
 
-// ══════════ CARE SUBMIT ══════════
-// ══════════ CARE PAYMENT SUBMIT ══════════
-async function submitPayment() {
-  const date       = document.getElementById('pmt-date').value;
-  const deliverable= document.getElementById('pmt-deliverable').value;
-  const invoice    = document.getElementById('pmt-invoice').value.trim();
-  const amountTzs  = parseFloat(document.getElementById('pmt-amount-tzs').value) || 0;
-  const amountUsd  = parseFloat(document.getElementById('pmt-amount-usd').value) || 0;
-  const status     = document.getElementById('pmt-status').value;
-
-  if (!date || !deliverable || !amountTzs) {
-    showToast('Please fill in Date, Deliverable and Amount (TZS).', 'error'); return;
-  }
-
-  setLoading('pmt-submit', true);
   try {
-    const res = await postToSheet({
-      type: 'payment',
-      date, deliverable, invoiceRef: invoice,
-      amountTzs, amountUsd, status,
-      recordedBy: currentUser.name
-    });
-    if (res.status === 'success') {
-      showToast('✓ CARE payment recorded!');
-      ['pmt-deliverable','pmt-invoice','pmt-amount-tzs','pmt-amount-usd']
-        .forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('pmt-status').value = 'Received';
-    } else {
-      showToast('Error: ' + (res.message || 'Unknown error'), 'error');
-    }
+    await api('RECORD_SALE', payload);
+    showStatus('Sale recorded ✓', 'success');
   } catch(e) {
-    showToast('Network error. Check connection.', 'error');
+    showStatus('Saved locally — will sync when online', 'error');
   }
-  setLoading('pmt-submit', false);
+
+  btn.disabled = false; btn.textContent = 'Record Sale';
+  document.getElementById('sale-product').value = '';
+  document.getElementById('sale-qty').value = '1';
+  document.getElementById('sale-notes').value = '';
+  document.getElementById('sale-preview').classList.remove('show');
 }
 
-// ══════════ CARE EXPENSE SUBMIT ══════════
-async function submitCare() {
-  const date     = document.getElementById('care-date').value;
-  const cat      = document.getElementById('care-category').value;
-  const desc     = document.getElementById('care-description').value.trim();
-  const deliv    = document.getElementById('care-deliverable').value.trim();
-  const vendor   = document.getElementById('care-vendor').value.trim();
-  const amount   = parseFloat(document.getElementById('care-amount').value) || 0;
-  const receipt  = document.getElementById('care-receipt').value.trim();
-  const account  = document.getElementById('care-account').value;
-  const notes    = document.getElementById('care-notes').value.trim();
+async function recordRestock() {
+  const product = document.getElementById('restock-product').value;
+  const qty = parseInt(document.getElementById('restock-qty').value) || 0;
+  const notes = document.getElementById('restock-notes').value;
+  if (!product) { showStatus('Please select a product', 'error'); return; }
+  if (qty <= 0) { showStatus('Enter a valid quantity', 'error'); return; }
 
-  if (!date || !cat || !desc || !amount) {
-    showToast('Please fill in all required fields.', 'error'); return;
-  }
+  const p = products.find(p => p.name === product);
+  if (p) p.stock = (parseInt(p.stock) || 0) + qty;
+  saveToCache();
+  renderAll();
 
-  setLoading('care-submit', true);
   try {
-    const res = await postToSheet({
-      type: 'care',
-      date, category: cat, description: desc,
-      deliverable: deliv, vendor, amount,
-      paidBy: currentUser.name,
-      receiptRef: receipt, account, notes
-    });
-    if (res.status === 'success') {
-      showToast('✓ CARE expense recorded!');
-      ['care-category','care-description','care-deliverable','care-vendor','care-amount','care-receipt','care-account','care-notes']
-        .forEach(id => { document.getElementById(id).value = ''; });
-    } else {
-      showToast('Error: ' + (res.message || 'Unknown error'), 'error');
-    }
+    await api('RESTOCK', { product, quantity: qty, notes, timestamp: new Date().toISOString() });
+    showStatus(`Added ${qty} to ${product} ✓`, 'success');
   } catch(e) {
-    showToast('Network error. Check connection.', 'error');
+    showStatus('Saved locally — will sync when online', 'error');
   }
-  setLoading('care-submit', false);
+
+  document.getElementById('restock-product').value = '';
+  document.getElementById('restock-qty').value = '';
+  document.getElementById('restock-notes').value = '';
 }
 
-// ══════════ OPS SUBMIT ══════════
-async function submitOps() {
-  const date    = document.getElementById('ops-date').value;
-  const level   = document.getElementById('ops-level').value;
-  const shop    = document.getElementById('ops-shop').value.trim();
-  const cat     = document.getElementById('ops-category').value;
-  const desc    = document.getElementById('ops-description').value.trim();
-  const amount  = parseFloat(document.getElementById('ops-amount').value) || 0;
-  const payment = document.getElementById('ops-payment').value;
-  const account = document.getElementById('ops-account').value;
+async function addNewProduct() {
+  const name = document.getElementById('new-product-name').value.trim();
+  const unit = document.getElementById('new-product-unit').value.trim();
+  const price = parseFloat(document.getElementById('new-product-price').value) || 0;
+  const qty = parseInt(document.getElementById('new-product-qty').value) || 0;
+  const reorder = parseInt(document.getElementById('new-product-reorder').value) || 5;
 
-  if (!date || !level || !cat || !desc || !amount || !account) {
-    showToast('Please fill in all required fields including Account.', 'error'); return;
-  }
+  if (!name) { showStatus('Enter a product name', 'error'); return; }
+  if (!price) { showStatus('Enter a selling price', 'error'); return; }
 
-  setLoading('ops-submit', true);
+  const newProd = { name, unit, price, stock: qty, reorder_point: reorder };
+  products.push(newProd);
+  saveToCache();
+  renderAll();
+
   try {
-    const res = await postToSheet({
-      type: 'ops',
-      date, description: desc, category: cat,
-      level, shop,
-      amount,
-      paidBy: currentUser.name,
-      paymentMethod: payment,
-      account,
-    });
-    if (res.status === 'success') {
-      showToast('✓ OPS expense recorded!');
-      ['ops-level','ops-shop','ops-category','ops-description','ops-amount','ops-payment','ops-account']
-        .forEach(id => { document.getElementById(id).value = ''; });
-    } else {
-      showToast('Error: ' + (res.message || 'Unknown error'), 'error');
-    }
+    await api('ADD_PRODUCT', newProd);
+    showStatus(`${name} added ✓`, 'success');
   } catch(e) {
-    showToast('Network error. Check connection.', 'error');
+    showStatus('Saved locally — will sync when online', 'error');
   }
-  setLoading('ops-submit', false);
+
+  ['new-product-name','new-product-unit','new-product-price','new-product-qty','new-product-reorder']
+    .forEach(id => document.getElementById(id).value = '');
 }
 
-// ══════════ VOUCHER SUBMIT ══════════
-async function submitVoucher() {
-  const date    = document.getElementById('vch-date').value;
-  const payee   = document.getElementById('vch-payee').value.trim();
-  const idNum   = document.getElementById('vch-id').value.trim();
-  const purpose = document.getElementById('vch-purpose').value.trim();
-  const cat     = document.getElementById('vch-category').value;
-  const amount  = parseFloat(document.getElementById('vch-amount').value) || 0;
-  const project = document.getElementById('vch-project').value.trim();
-  const sigData = getSigData();
+function formatMoney(n) {
+  return (parseFloat(n) || 0).toLocaleString('en-TZ', { maximumFractionDigits: 0 });
+}
 
-  if (!date || !payee || !purpose || !cat || !amount) {
-    showToast('Please fill in all required fields.', 'error'); return;
-  }
-  if (!sigData) {
-    showToast('Payee signature is required.', 'error'); return;
-  }
-
-  setLoading('vch-submit', true);
+function formatTime(ts) {
+  if (!ts) return '—';
   try {
-    const res = await postToSheet({
-      type: 'voucher',
-      date, payee, idNumber: idNum, purpose,
-      category: cat, amount,
-      project,
-      paidBy: currentUser.name,
-      signature: sigData,
-    });
-    if (res.status === 'success') {
-      showToast('✓ Payment voucher submitted!');
-      ['vch-payee','vch-id','vch-purpose','vch-category','vch-amount','vch-project']
-        .forEach(id => { document.getElementById(id).value = ''; });
-      clearSig();
-    } else {
-      showToast('Error: ' + (res.message || 'Unknown error'), 'error');
+    const d = new Date(ts);
+    const today = new Date();
+    if (d.toDateString() === today.toDateString()) {
+      return d.toLocaleTimeString('en-TZ', { hour: '2-digit', minute: '2-digit' });
     }
-  } catch(e) {
-    showToast('Network error. Check connection.', 'error');
-  }
-  setLoading('vch-submit', false);
+    return d.toLocaleDateString('en-TZ', { day: 'numeric', month: 'short' }) + ' ' +
+           d.toLocaleTimeString('en-TZ', { hour: '2-digit', minute: '2-digit' });
+  } catch(e) { return ts; }
 }
 
-// ══════════ SIGNATURE PAD ══════════
-let sigCanvas, sigCtx, drawing = false, sigStrokes = [];
-
-function initSigPad() {
-  sigCanvas = document.getElementById('sig-canvas');
-  sigCtx = sigCanvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const rect = sigCanvas.parentElement.getBoundingClientRect();
-  sigCanvas.width  = rect.width  * dpr;
-  sigCanvas.height = 160         * dpr;
-  sigCtx.scale(dpr, dpr);
-  sigCtx.strokeStyle = '#1a4a2e';
-  sigCtx.lineWidth   = 2.5;
-  sigCtx.lineCap     = 'round';
-  sigCtx.lineJoin    = 'round';
-
-  sigCanvas.addEventListener('pointerdown', onSigStart, {passive: false});
-  sigCanvas.addEventListener('pointermove', onSigMove,  {passive: false});
-  sigCanvas.addEventListener('pointerup',   onSigEnd);
-  sigCanvas.addEventListener('pointercancel', onSigEnd);
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function getPos(e) {
-  const r = sigCanvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
-}
-
-function onSigStart(e) {
-  e.preventDefault();
-  drawing = true;
-  const p = getPos(e);
-  sigCtx.beginPath();
-  sigCtx.moveTo(p.x, p.y);
-  sigStrokes.push([p]);
-  document.getElementById('sig-hint').style.display = 'none';
-}
-
-function onSigMove(e) {
-  if (!drawing) return;
-  e.preventDefault();
-  const p = getPos(e);
-  sigCtx.lineTo(p.x, p.y);
-  sigCtx.stroke();
-  sigStrokes[sigStrokes.length - 1].push(p);
-}
-
-function onSigEnd() { drawing = false; }
-
-function clearSig() {
-  if (!sigCtx) return;
-  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-  sigStrokes = [];
-  document.getElementById('sig-hint').style.display = '';
-}
-
-function undoSig() {
-  if (!sigCtx || sigStrokes.length === 0) return;
-  sigStrokes.pop();
-  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-  sigStrokes.forEach(stroke => {
-    sigCtx.beginPath();
-    stroke.forEach((p, i) => i === 0 ? sigCtx.moveTo(p.x, p.y) : sigCtx.lineTo(p.x, p.y));
-    sigCtx.stroke();
-  });
-  if (sigStrokes.length === 0) document.getElementById('sig-hint').style.display = '';
-}
-
-function getSigData() {
-  if (!sigCanvas || sigStrokes.length === 0) return null;
-  return sigCanvas.toDataURL('image/png');
-}
-
-// ══════════ STOCK PURCHASE ══════════
-const SP_PRODUCTS = [
-  {name:'DUDUFENAPI',cat:'MADAWA - MAGUGU'},
-  {name:'INOVEX',cat:'MADAWA - UKUNGU'},{name:'KOROVIL',cat:'MADAWA - UKUNGU'},
-  {name:'2 - 4D',cat:'MADAWA - WADUDU'},{name:'ACTIC 720',cat:'MADAWA - WADUDU'},
-  {name:'AMALAXY',cat:'MADAWA - WADUDU'},{name:'AMECANE',cat:'MADAWA - WADUDU'},
-  {name:'BAKILLER DUST',cat:'MADAWA - WADUDU'},{name:'BEANS CLEAN',cat:'MADAWA - WADUDU'},
-  {name:'BEANS FOSI',cat:'MADAWA - WADUDU'},{name:'BECHE',cat:'MADAWA - WADUDU'},
-  {name:'BESTACRON',cat:'MADAWA - WADUDU'},{name:'BEUS KILLER',cat:'MADAWA - WADUDU'},
-  {name:'BLIGHTFORCE',cat:'MADAWA - WADUDU'},{name:'BRAVIA',cat:'MADAWA - WADUDU'},
-  {name:'BYTENINJA',cat:'MADAWA - WADUDU'},{name:'BYTER TANK',cat:'MADAWA - WADUDU'},
-  {name:'CHLOROCARE',cat:'MADAWA - WADUDU'},{name:'COTTAF',cat:'MADAWA - WADUDU'},
-  {name:'CYCLOTRON',cat:'MADAWA - WADUDU'},{name:'DASBAN',cat:'MADAWA - WADUDU'},
-  {name:'DK LUFU',cat:'MADAWA - WADUDU'},{name:'DK ZEB 72',cat:'MADAWA - WADUDU'},
-  {name:'DUDU ACELAMECTIN',cat:'MADAWA - WADUDU'},{name:'DUDU AGRIKILLER',cat:'MADAWA - WADUDU'},
-  {name:'DUDU CYPER',cat:'MADAWA - WADUDU'},{name:'DUDU KILLER',cat:'MADAWA - WADUDU'},
-  {name:'DUDUBA',cat:'MADAWA - WADUDU'},{name:'DUDUMECTIN',cat:'MADAWA - WADUDU'},
-  {name:'DUDUWIL',cat:'MADAWA - WADUDU'},{name:'FARMER ZEB 80',cat:'MADAWA - WADUDU'},
-  {name:'FAST GROE HIGH N',cat:'MADAWA - WADUDU'},{name:"FIRIGI [KUNG'OA]",cat:'MADAWA - WADUDU'},
-  {name:'FOLICAR',cat:'MADAWA - WADUDU'},{name:'FUNGO FORCE',cat:'MADAWA - WADUDU'},
-  {name:'GUGUDRY',cat:'MADAWA - WADUDU'},{name:'HANGZOUNG PROFENOPHOSE',cat:'MADAWA - WADUDU'},
-  {name:'IMIDA C',cat:'MADAWA - WADUDU'},{name:'JAMAR COPPER',cat:'MADAWA - WADUDU'},
-  {name:'JAMAR NITRIX',cat:'MADAWA - WADUDU'},{name:'KIZOMBA',cat:'MADAWA - WADUDU'},
-  {name:'LAMBELA STAR',cat:'MADAWA - WADUDU'},{name:'LARAFORCE',cat:'MADAWA - WADUDU'},
-  {name:'MAX GRAIN',cat:'MADAWA - WADUDU'},{name:'MOVIL',cat:'MADAWA - WADUDU'},
-  {name:'MULTI APLHA',cat:'MADAWA - WADUDU'},{name:'NEO-SUPREME',cat:'MADAWA - WADUDU'},
-  {name:'OXFON',cat:'MADAWA - WADUDU'},{name:'PARICON',cat:'MADAWA - WADUDU'},
-  {name:'PLANTONE',cat:'MADAWA - WADUDU'},{name:'PREMIUM VICTORY',cat:'MADAWA - WADUDU'},
-  {name:'PROFENOCARE',cat:'MADAWA - WADUDU'},{name:'PROFENOPHOSE',cat:'MADAWA - WADUDU'},
-  {name:'PUNCH',cat:'MADAWA - WADUDU'},{name:'RAT CIDE',cat:'MADAWA - WADUDU'},
-  {name:'RATOX',cat:'MADAWA - WADUDU'},{name:'REGAL',cat:'MADAWA - WADUDU'},
-  {name:'RIDOMIL',cat:'MADAWA - WADUDU'},{name:'ROCKET',cat:'MADAWA - WADUDU'},
-  {name:'RUNGU',cat:'MADAWA - WADUDU'},{name:'SIMBACRON',cat:'MADAWA - WADUDU'},
-  {name:'SNOWCRON',cat:'MADAWA - WADUDU'},{name:'SNOWMECTIN',cat:'MADAWA - WADUDU'},
-  {name:'SNOWSUCCESS',cat:'MADAWA - WADUDU'},{name:'SPIDEX',cat:'MADAWA - WADUDU'},
-  {name:'SUPER GROW',cat:'MADAWA - WADUDU'},{name:'SUPER KINGA',cat:'MADAWA - WADUDU'},
-  {name:'SUPERNEO',cat:'MADAWA - WADUDU'},{name:'T- MAGUGUMA',cat:'MADAWA - WADUDU'},
-  {name:'TAKE 44',cat:'MADAWA - WADUDU'},{name:'TWIST',cat:'MADAWA - WADUDU'},
-  {name:'VIGIMAX',cat:'MADAWA - WADUDU'},{name:'VITUNGUU',cat:'MADAWA - WADUDU'},
-  {name:'XANTHO',cat:'MADAWA - WADUDU'},
-  {name:'CROP BOOSTER',cat:'MADAWA BOOSTER (MAJI)'},
-  {name:'MAX FORCE [FF]',cat:'MADAWA BOOSTER [UNGA]'},
-  {name:'ACTELIC',cat:'MADAWA MAHINDI [STOO]'},{name:'DERADERA',cat:'MADAWA MAHINDI [STOO]'},
-  {name:'DEBE 10',cat:'MAGUNIA'},{name:'DEBE 7',cat:'MAGUNIA'},{name:'MIFUKO',cat:'MAGUNIA'},
-  {name:'AMINIKA',cat:'MBEGU'},{name:'CABBAGE',cat:'MBEGU'},{name:'CHAINESE',cat:'MBEGU'},
-  {name:'DK 777',cat:'MBEGU'},{name:'MCHICHA',cat:'MBEGU'},{name:'NYANYA CHUNGU',cat:'MBEGU'},
-  {name:'SPINACHI',cat:'MBEGU'},{name:'TEMBO 719',cat:'MBEGU'},
-  {name:'BAMIA',cat:'MBOLEA'},{name:'CAN MAVUNO[20 | 20]',cat:'MBOLEA'},
-  {name:'SUPERFEED NPK [19 | 19]',cat:'MBOLEA'},
-  {name:'KUDU KUBWA',cat:'VIFAA'},{name:'MATURUBAI',cat:'VIFAA'},
-  {name:'MIDOMO YA PUMP',cat:'VIFAA'},{name:'MIKONO YA PUMP',cat:'VIFAA'},
-  {name:'MIRIJA YA MABOMBA',cat:'VIFAA'},{name:'NOZZLE',cat:'VIFAA'},
-  {name:'PUMP',cat:'VIFAA'},{name:'SINDANO [PISI]',cat:'VIFAA'},
-  {name:'VINGOZI VYA PUMP [PISI 1]',cat:'VIFAA'}
-];
-let spExtraProducts = [];
-
-function buildProductOptions() {
-  const cats = [...new Set(SP_PRODUCTS.map(p => p.cat))];
-  let html = '<option value="">Select product…</option>';
-  cats.forEach(cat => {
-    const prods = SP_PRODUCTS.filter(p => p.cat === cat);
-    html += `<optgroup label="${cat}">`;
-    prods.forEach(p => { html += `<option>${p.name}</option>`; });
-    html += '</optgroup>';
-  });
-  if (spExtraProducts.length > 0) {
-    html += '<optgroup label="OTHER">';
-    spExtraProducts.forEach(p => { html += `<option>${p.name}</option>`; });
-    html += '</optgroup>';
-  }
-  html += '<option value="__new__">+ Add new product…</option>';
-  return html;
-}
-
-function toggleOtherSupplier() {
-  const sel = document.getElementById('sp-supplier');
-  document.getElementById('sp-supplier-other-wrap').style.display =
-    sel.value === '__other__' ? 'block' : 'none';
-}
-
-function addPurchaseItem() {
-  const container = document.getElementById('sp-items');
-  const idx = Date.now();
-  const div = document.createElement('div');
-  div.className = 'form-card';
-  div.style.position = 'relative';
-  div.innerHTML = `
-    <button onclick="this.closest('.form-card').remove();updateGrandTotal()" style="position:absolute;top:8px;right:10px;background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-muted);">✕</button>
-    <div class="field">
-      <label>Product <span class="req">*</span></label>
-      <select class="sp-product-sel" onchange="handleProductSel(this)">${buildProductOptions()}</select>
-    </div>
-    <div class="sp-new-wrap" style="display:none;">
-      <div class="field">
-        <label>New Product Name <span class="req">*</span></label>
-        <input type="text" class="sp-new-name" placeholder="Enter product name (e.g. DUDUFENAPI)">
-      </div>
-      <div class="field">
-        <label>Category <span class="req">*</span></label>
-        <select class="sp-new-cat">
-          <option value="">Select category…</option>
-          <option>MADAWA - MAGUGU</option>
-          <option>MADAWA - UKUNGU</option>
-          <option>MADAWA - WADUDU</option>
-          <option>MADAWA BOOSTER (MAJI)</option>
-          <option>MADAWA BOOSTER [UNGA]</option>
-          <option>MADAWA MAHINDI [STOO]</option>
-          <option>MAGUNIA</option>
-          <option>MBEGU</option>
-          <option>MBOLEA</option>
-          <option>VIFAA</option>
-        </select>
-      </div>
-      <div class="row-2">
-        <div class="field">
-          <label>Selling Price (TZS) <span class="req">*</span></label>
-          <input type="number" class="sp-new-sell" min="0" placeholder="0">
-        </div>
-        <div class="field">
-          <label>Reorder Level <span class="req">*</span></label>
-          <input type="number" class="sp-new-reorder" min="0" placeholder="e.g. 5">
-        </div>
-      </div>
-    </div>
-    <div class="row-2">
-      <div class="field">
-        <label>Quantity <span class="req">*</span></label>
-        <input type="number" class="sp-qty" min="1" placeholder="0" oninput="updateLineTotals()">
-      </div>
-      <div class="field">
-        <label>Unit Cost (TZS) <span class="req">*</span></label>
-        <input type="number" class="sp-cost" min="0" placeholder="0" oninput="updateLineTotals()">
-      </div>
-    </div>
-    <div class="sp-line-label" style="text-align:right;font-weight:600;color:var(--green-mid);font-size:13px;">Line Total: TZS 0</div>
-  `;
-  container.appendChild(div);
-}
-
-function handleProductSel(sel) {
-  const wrap = sel.closest('.form-card').querySelector('.sp-new-wrap');
-  wrap.style.display = sel.value === '__new__' ? 'block' : 'none';
-}
-
-function updateLineTotals() {
-  document.querySelectorAll('#sp-items .form-card').forEach(card => {
-    const qty  = parseFloat(card.querySelector('.sp-qty').value)  || 0;
-    const cost = parseFloat(card.querySelector('.sp-cost').value) || 0;
-    card.querySelector('.sp-line-label').textContent = 'Line Total: TZS ' + (qty * cost).toLocaleString();
-  });
-  updateGrandTotal();
-}
-
-function updateGrandTotal() {
-  let total = 0;
-  document.querySelectorAll('#sp-items .form-card').forEach(card => {
-    total += (parseFloat(card.querySelector('.sp-qty').value) || 0) *
-             (parseFloat(card.querySelector('.sp-cost').value) || 0);
-  });
-  document.getElementById('sp-grand-total').textContent = 'TZS ' + total.toLocaleString();
-}
-
-async function submitStockPurchase() {
-  const date = document.getElementById('sp-date').value;
-  let supplier = document.getElementById('sp-supplier').value;
-  if (supplier === '__other__') supplier = document.getElementById('sp-supplier-other').value.trim();
-  const payment = document.getElementById('sp-payment').value;
-  const account = document.getElementById('sp-account').value;
-  const receipt = document.getElementById('sp-receipt').value.trim();
-
-  if (!date || !supplier || !payment || !account) {
-    showToast('Date, supplier, payment method and account are required.', 'error'); return;
-  }
-
-  const cards = document.querySelectorAll('#sp-items .form-card');
-  if (cards.length === 0) { showToast('Add at least one product.', 'error'); return; }
-
-  const items = [];
-  let valid = true;
-  cards.forEach(card => {
-    let product = card.querySelector('.sp-product-sel').value;
-    let isNew = false;
-    let newCat = '', newSellPrice = 0, newReorder = 0;
-    if (product === '__new__') {
-      isNew = true;
-      product = card.querySelector('.sp-new-name').value.trim().toUpperCase();
-      newCat       = card.querySelector('.sp-new-cat').value.trim();
-      newSellPrice = parseFloat(card.querySelector('.sp-new-sell').value) || 0;
-      newReorder   = parseInt(card.querySelector('.sp-new-reorder').value) || 0;
-      if (!product || !newCat || newSellPrice <= 0) { valid = false; return; }
-      if (!spExtraProducts.find(p => p.name === product)) {
-        spExtraProducts.push({ name: product, cat: newCat });
-      }
-    }
-    const qty      = parseFloat(card.querySelector('.sp-qty').value)  || 0;
-    const unitCost = parseFloat(card.querySelector('.sp-cost').value) || 0;
-    if (!product || qty <= 0 || unitCost <= 0) { valid = false; return; }
-    const item = { product, qty, unitCost, lineTotal: qty * unitCost };
-    if (isNew) {
-      item.isNew        = true;
-      item.category     = newCat;
-      item.sellPrice    = newSellPrice;
-      item.reorderLevel = newReorder;
-    }
-    items.push(item);
-  });
-
-  if (!valid) { showToast('Fill all product rows completely. For new products, name, category and selling price are required.', 'error'); return; }
-
-  const grandTotal = items.reduce((s, i) => s + i.lineTotal, 0);
-  const purchaseId = 'PUR-' + Date.now();
-
-  setLoading('sp-submit', true);
-  try {
-    await postToSheet({
-      type: 'stock_purchase',
-      purchaseId, date, supplier, payment, account, receipt,
-      items, grandTotal,
-      recordedBy: currentUser.name
-    });
-    showToast('✓ Purchase recorded!');
-    document.getElementById('sp-supplier').value = '';
-    document.getElementById('sp-supplier-other').value = '';
-    document.getElementById('sp-supplier-other-wrap').style.display = 'none';
-    document.getElementById('sp-payment').value = '';
-    document.getElementById('sp-account').value = '';
-    document.getElementById('sp-receipt').value = '';
-    document.getElementById('sp-items').innerHTML = '';
-    document.getElementById('sp-grand-total').textContent = 'TZS 0';
-    document.getElementById('sp-date').value = new Date().toISOString().split('T')[0];
-    addPurchaseItem();
-  } catch(e) {
-    showToast('Network error. Check connection.', 'error');
-  }
-  setLoading('sp-submit', false);
-}
-
-// ══════════ SERVICE WORKER ══════════
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js')
-      .catch(() => {}); // silent fail in preview
-  });
+let statusTimer;
+function showStatus(msg, type = '') {
+  const bar = document.getElementById('status-bar');
+  bar.textContent = msg;
+  bar.className = 'status-bar show' + (type ? ' ' + type : '');
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => bar.classList.remove('show'), 3000);
 }
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"058cdc3f4758432e982919904bfc7eb4","r":1,"spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"058cdc3f4758432e982919904bfc7eb4","r":1,"spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"058cdc3f4758432e982919904bfc7eb4","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
